@@ -1,6 +1,6 @@
 // Service worker: keeps the app on the device so it opens fast and works offline.
 // Bump VERSION whenever the app is updated so devices pick up the new files.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = "les-shell-" + VERSION;
 const RUNTIME = "les-runtime-v1";
 const SHELL_FILES = [

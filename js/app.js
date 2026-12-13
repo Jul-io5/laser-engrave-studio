@@ -718,3 +718,25 @@ $("#brushSize").oninput();
 startModel();
 const startId = new URLSearchParams(location.search).get("p");
 if (startId) openProject(startId); else showHome();
+
+// ------------------------------------------------------------------ help screen
+function openHelp() {
+  const inEditor = !$("#editor").classList.contains("hidden");
+  const target = inEditor ? "help-" + S.step : "help-start";
+  $$(".help-body section").forEach((s) => s.classList.toggle("here", s.id === target));
+  $("#helpModal").classList.remove("hidden");
+  const sec = document.getElementById(target);
+  $("#helpBody").scrollTop = sec ? sec.offsetTop - $("#helpBody").offsetTop : 0;
+  $("#helpClose").focus();
+}
+function closeHelp() { $("#helpModal").classList.add("hidden"); }
+$("#btnHelp").onclick = openHelp;
+$("#linkHelp").onclick = (e) => { e.preventDefault(); openHelp(); };
+$("#helpClose").onclick = closeHelp;
+$("#helpModal").addEventListener("click", (e) => { if (e.target.id === "helpModal") closeHelp(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelp(); });
+$$(".help-nav a").forEach((a) => (a.onclick = (e) => {
+  e.preventDefault();
+  const sec = document.querySelector(a.getAttribute("href"));
+  $("#helpBody").scrollTo({ top: sec.offsetTop - $("#helpBody").offsetTop, behavior: "smooth" });
+}));

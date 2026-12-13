@@ -17,6 +17,7 @@
   <button id="btnHome" class="ghost" title="All projects">☰</button>
   <div class="title"><b>Laser Engrave Studio</b><span id="projName"></span></div>
   <span id="saveState" class="muted small"></span>
+  <button id="btnHelp" title="How to use this app">❓ Help</button>
   <button id="btnSaveFile" class="hidden" title="Download this project as a file">💾 Save project file</button>
 </header>
 
@@ -39,6 +40,7 @@
     <h3 class="mt">Recent projects on this device</h3>
     <div id="projList"></div>
     <p class="muted small mt">Everything stays on this device; nothing is uploaded. Use <b>💾 Save project file</b> to keep a backup or move a project to another computer.</p>
+    <p><a href="#" id="linkHelp">New here? Read the 2-minute guide →</a></p>
     <p class="muted small" id="engineInfo"></p>
   </div>
 </section>
@@ -207,6 +209,113 @@
   </div>
 </section>
 
+<div id="helpModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-box">
+    <div class="help-head">
+      <h2 id="helpTitle">❓ How to use Laser Engrave Studio</h2>
+      <button id="helpClose" class="primary">Close ✕</button>
+    </div>
+    <nav class="help-nav">
+      <a href="#help-start">Start</a><a href="#help-photo">1 Photo</a><a href="#help-outline">2 Outline</a>
+      <a href="#help-design">3 Design</a><a href="#help-place">4 Place</a><a href="#help-export">5 Export</a>
+      <a href="#help-lightburn">LightBurn</a><a href="#help-tips">Photo tips</a><a href="#help-trouble">Problems?</a>
+    </nav>
+    <div class="help-body" id="helpBody">
+      <section id="help-start">
+        <h3>Getting started</h3>
+        <ul>
+          <li>The <b>first time</b> you open the app, a blue bar at the top downloads the auto-outline tool. Wait for it to finish. This happens only once.</li>
+          <li>Type a name and click <b>➕ New project</b>. Your old projects are listed under <b>Recent projects</b>. Click <b>Open</b> to continue one.</li>
+          <li>Everything <b>saves by itself</b> (you'll see "saved ✓" at the top).</li>
+          <li><b>Moving around the photo:</b> mouse wheel = zoom in/out. Hold the <b>space bar</b> and drag, or click <b>✋</b>, to move the view. <b>⤢</b> fits the whole photo on screen. On a phone or touch screen, use two fingers.</li>
+          <li><b>Want a desktop icon?</b> In Edge: click the small "App available" icon at the right end of the address bar (or <b>⋯ menu → Apps → Install this site as an app</b>). In Chrome: click the install icon in the address bar.</li>
+        </ul>
+      </section>
+      <section id="help-photo">
+        <h3>Step 1 · Object photo &amp; size</h3>
+        <ol>
+          <li>Click <b>📷 Choose the object photo</b>. The app outlines the object by itself (blue).</li>
+          <li><b>Set the real size:</b> zoom in on the ruler in the photo and <b>drag a line along it</b>, for example from the 0 mark to the 10 cm mark.</li>
+          <li>Drag the yellow circles to put the ends exactly on the marks.</li>
+          <li>Type how long the line is (for example <b>100</b> and choose <b>mm</b>) and click <b>✔ Set the size</b>.</li>
+        </ol>
+        <p class="tip">No ruler in the photo? Open <b>"No ruler in the photo?"</b> and type the real width of the object instead (measure it with a tape or calipers).</p>
+      </section>
+      <section id="help-outline">
+        <h3>Step 2 · Outline</h3>
+        <p><b>Blue = where the design will go.</b> Everything else stays bare.</p>
+        <ul>
+          <li><b>✂ Remove a part:</b> click on a hole, pin, stamped text or logo and it's taken out. Zoom in first for small parts.</li>
+          <li><b>Tap grabs Small / Medium / Large</b> sets how much one click takes. If it took too little, choose Large; too much, choose Small.</li>
+          <li><b>🧽 Paint out / 🖌 Paint in:</b> a brush for fixing edges by hand. The slider changes the brush size.</li>
+          <li><b>↶ Undo</b> (or Ctrl+Z) takes back the last change. <b>↷ Redo</b> puts it back.</li>
+          <li><b>〰 Smooth</b> cleans up ragged edges.</li>
+          <li>Outline completely wrong? Open <b>"Outline is wrong? Re-do it"</b> and click <b>✨ Auto-outline again</b>, or add <b>＋ dots</b> on the object and <b>－ dots</b> on the background.</li>
+        </ul>
+      </section>
+      <section id="help-design">
+        <h3>Step 3 · Design</h3>
+        <ul>
+          <li>Click <b>🖼 Choose the design image</b> (a scroll pattern, logo, etc.).</li>
+          <li><b>Black = engraved.</b> Move the <b>Threshold</b> slider until the black and white picture looks right.</li>
+          <li><b>Invert</b> swaps black and white.</li>
+          <li><b>Repeat the pattern</b> fills a big area by repeating the design like tiles.</li>
+        </ul>
+      </section>
+      <section id="help-place">
+        <h3>Step 4 · Place the design</h3>
+        <ul>
+          <li><b>Drag on the photo</b> to move the design.</li>
+          <li><b>Size</b> slider, or type an exact <b>Pattern width</b> in mm.</li>
+          <li><b>Rotate</b> with the slider, the number box, or the 90° buttons.</li>
+          <li><b>Center</b> puts it in the middle; <b>Fit to area</b> resets size and position.</li>
+          <li><b>Mockup color</b> only changes the preview picture (light for anodized metal, dark for bare metal), not the laser files.</li>
+        </ul>
+      </section>
+      <section id="help-export">
+        <h3>Step 5 · Export</h3>
+        <ol>
+          <li>Check the <b>Final size</b> shown in the green box.</li>
+          <li>Leave <b>PNG DPI</b> at 300 unless you know you want something else.</li>
+          <li>Click <b>⚙ Create the files</b>, then <b>⬇ Download all (zip)</b>. The zip goes to your <b>Downloads</b> folder. Right-click it → <b>Extract All</b>.</li>
+          <li>Click <b>💾 Save project file</b> (top right) to keep a backup of the project. Open it again later with <b>📂 Open a saved project file</b> on the start screen.</li>
+        </ol>
+        <p>You get four files: the <b>SVG</b> (vector), the <b>PNG</b> (image), a <b>mockup</b> picture for the customer, and a <b>size</b> text file.</p>
+      </section>
+      <section id="help-lightburn">
+        <h3>Using the files in LightBurn</h3>
+        <ul>
+          <li><b>File → Import</b> the <b>.svg</b> file. It comes in at the correct size.</li>
+          <li><b>Black</b> = the design. Put your engraving settings on this layer.</li>
+          <li><b>Red</b> = the outline of the area, for lining up. Turn its <b>Output</b> off so it doesn't burn.</li>
+          <li>For image engraving, import the <b>.png</b> instead. It also comes in at the correct size.</li>
+          <li><b>Always</b> compare LightBurn's size with the <b>_size.txt</b> file, and run a <b>frame</b> before the real burn.</li>
+        </ul>
+      </section>
+      <section id="help-tips">
+        <h3>Tips for good photos (most important for accuracy)</h3>
+        <ul>
+          <li>Hold the phone <b>straight above</b> the object, parallel to it. A tilted photo gives the wrong size.</li>
+          <li>Lay the ruler <b>right next to the object, at the same height</b> as the surface you'll engrave.</li>
+          <li>Use a <b>plain background</b> that's very different from the object (black part on white paper, shiny part on dark cloth).</li>
+          <li><b>Soft, even light</b> with no bright glare on the metal.</li>
+          <li>Step back a little and <b>zoom 2×</b> instead of holding the phone very close.</li>
+        </ul>
+      </section>
+      <section id="help-trouble">
+        <h3>Problems?</h3>
+        <ul>
+          <li><b>"Can't open this photo" / HEIC:</b> iPhone photos in HEIC format don't open on Windows. On the iPhone: <b>Settings → Camera → Formats → Most Compatible</b>, then take the photo again (or send it as JPG).</li>
+          <li><b>Outline is poor:</b> retake the photo with a plainer background and better light, or fix it with the brush in Step 2.</li>
+          <li><b>Export button is grey:</b> the green box tells you what's missing (usually the size from Step 1).</li>
+          <li><b>Size looks wrong in LightBurn:</b> redo the ruler line in Step 1, zoomed in, with the ends exactly on the marks.</li>
+          <li><b>Projects disappeared:</b> clearing the browser's history/site data deletes them. Keep a <b>💾 project file</b> of important jobs.</li>
+          <li><b>App looks old after an update:</b> close it and open it again.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 <script src="vendor/ort/ort.wasm.min.js"></script>
 <script src="vendor/potrace/potrace.js"></script>
