@@ -1,0 +1,15 @@
+{
+  "name": "Laser Engrave Studio",
+  "short_name": "Laser Studio",
+  "description": "Fit engraving patterns onto a photo of your object and export LightBurn-ready files at real size.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16181d",
+  "theme_color": "#16181d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

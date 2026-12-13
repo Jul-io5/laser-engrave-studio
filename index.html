@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181d">
+<meta name="description" content="Fit engraving patterns onto a photo of your object and export LightBurn-ready files at real size.">
+<title>Laser Engrave Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <button id="btnHome" class="ghost" title="All projects">☰</button>
+  <div class="title"><b>Laser Engrave Studio</b><span id="projName"></span></div>
+  <span id="saveState" class="muted small"></span>
+  <button id="btnSaveFile" class="hidden" title="Download this project as a file">💾 Save project file</button>
+</header>
+
+<div id="modelBar" class="hidden">
+  <div id="modelText">Getting the auto-outline tool ready (first time only)…</div>
+  <div class="bar"><div id="modelFill"></div></div>
+</div>
+
+<!-- ============ START SCREEN ============ -->
+<section id="home" class="page">
+  <div class="home-inner">
+    <h2>Welcome 👋</h2>
+    <p class="muted">Put an engraving pattern onto a photo of your part, then download files for LightBurn at the exact real size.</p>
+    <form id="newForm" class="newbox">
+      <input id="newName" placeholder="Name for the new project (e.g. Smith AR lower)" maxlength="60">
+      <button class="primary big">➕ New project</button>
+    </form>
+    <label class="file big">📂 Open a saved project file<input type="file" id="openFile" accept=".laserproj,.json,application/json"></label>
+    <button id="btnInstall" class="big hidden">⬇ Install as an app (desktop icon)</button>
+    <h3 class="mt">Recent projects on this device</h3>
+    <div id="projList"></div>
+    <p class="muted small mt">Everything stays on this device; nothing is uploaded. Use <b>💾 Save project file</b> to keep a backup or move a project to another computer.</p>
+    <p class="muted small" id="engineInfo"></p>
+  </div>
+</section>
+
+<!-- ============ PROJECT EDITOR ============ -->
+<section id="editor" class="page hidden">
+  <nav id="steps">
+    <button data-step="photo">1 Object photo</button>
+    <button data-step="outline">2 Outline</button>
+    <button data-step="design">3 Design</button>
+    <button data-step="place">4 Place</button>
+    <button data-step="export">5 Export</button>
+  </nav>
+  <div id="work">
+    <div id="stageWrap">
+      <canvas id="stage"></canvas>
+      <div id="stageBtns">
+        <button id="zIn" title="Zoom in">+</button>
+        <button id="zOut" title="Zoom out">−</button>
+        <button id="zFit" title="Fit to screen">⤢</button>
+        <button id="panBtn" title="Move the view (drag)">✋</button>
+      </div>
+      <div id="busy" class="hidden"><div class="spinner"></div><span id="busyText">Working…</span></div>
+      <div id="stageHint"></div>
+    </div>
+
+    <div id="panel">
+      <!-- STEP 1 PHOTO + SIZE -->
+      <div class="step" data-step="photo">
+        <h3>Step 1 · Object photo</h3>
+        <p class="help">Take the photo <b>straight on</b>, in even light, with a <b>ruler lying next to the object</b>.</p>
+        <label class="file primary big">📷 Choose the object photo<input type="file" id="photoFile" accept="image/*"></label>
+        <div id="measureBox" class="hidden">
+          <h4>Measure the real size</h4>
+          <p class="help">On the photo, <b>drag a line along the ruler</b> (for example from 0 to 10). Zoom in to place the ends exactly; you can drag the end circles. Then type how long the line is.</p>
+          <div class="row">
+            <span class="lbl">Line is</span>
+            <input type="number" id="calLen" step="any" min="0" inputmode="decimal" placeholder="e.g. 100">
+            <select id="calUnit"><option value="mm">mm</option><option value="in">inches</option></select>
+          </div>
+          <button id="btnCalLine" class="primary wide big">✔ Set the size</button>
+          <details class="small">
+            <summary>No ruler in the photo? Type the object's width instead</summary>
+            <p class="muted">The width of the blue outlined area, left edge to right edge.</p>
+            <div class="row">
+              <input type="number" id="calWidth" step="any" min="0" inputmode="decimal" placeholder="e.g. 7.5">
+              <select id="calWUnit"><option value="mm">mm</option><option value="in" selected>inches</option></select>
+              <button id="btnCalWidth">Use width</button>
+            </div>
+          </details>
+          <div id="calInfo" class="info"></div>
+        </div>
+        <button class="next big" data-goto="outline">Next: Outline →</button>
+      </div>
+
+      <!-- STEP 2 OUTLINE -->
+      <div class="step" data-step="outline">
+        <h3>Step 2 · Outline</h3>
+        <p class="help"><b>Blue = where the design goes.</b> Remove anything that must stay bare: holes, pins, stamped text, logos.</p>
+        <div class="tools" id="maskTools">
+          <button data-tool="remove">✂ Remove a part</button>
+          <button data-tool="add">⊕ Add a part</button>
+          <button data-tool="erase">🧽 Paint out</button>
+          <button data-tool="paint">🖌 Paint in</button>
+        </div>
+        <p id="toolHelp" class="help"></p>
+        <div class="row" id="tapSizeRow">
+          <span class="lbl">Tap grabs</span>
+          <div class="seg" id="tapSize">
+            <button data-v="small">Small</button><button data-v="medium">Medium</button><button data-v="large">Large</button>
+          </div>
+        </div>
+        <div class="row" id="brushRow">
+          <span class="lbl">Brush size</span>
+          <input type="range" id="brushSize" min="4" max="120" value="28">
+          <span id="brushVal" class="val"></span>
+        </div>
+        <div class="row">
+          <button id="btnUndo" class="big">↶ Undo</button>
+          <button id="btnRedo" class="big">↷ Redo</button>
+          <button id="btnClean" class="big" title="Smooth edges and remove tiny specks">〰 Smooth</button>
+        </div>
+        <details class="small">
+          <summary>Outline is wrong? Re-do it</summary>
+          <button id="btnAuto" class="wide">✨ Auto-outline again</button>
+          <p class="muted">Missed part of the object, or grabbed background? Add dots and the outline is recalculated (do this before fine-tuning):</p>
+          <div class="tools two">
+            <button data-tool="dotIn">＋ Dot on object</button>
+            <button data-tool="dotOut">－ Dot on background</button>
+          </div>
+          <div class="row">
+            <button id="btnClearDots" class="ghost small">Clear dots</button>
+            <button id="btnInvertMask" class="ghost small">Invert</button>
+            <button id="btnClearMask" class="ghost small">Clear all</button>
+          </div>
+        </details>
+        <button class="next big" data-goto="design">Next: Design →</button>
+      </div>
+
+      <!-- STEP 3 DESIGN -->
+      <div class="step" data-step="design">
+        <h3>Step 3 · Design</h3>
+        <label class="file primary big">🖼 Choose the design image<input type="file" id="designFile" accept="image/*"></label>
+        <p class="help"><b>Black = engraved.</b> Move the slider until the preview looks right.</p>
+        <div class="row">
+          <span class="lbl">Threshold</span>
+          <input type="range" id="thr" min="1" max="254" value="128">
+          <span id="thrVal" class="val"></span>
+        </div>
+        <label class="check"><input type="checkbox" id="inv"> Invert (swap black and white)</label>
+        <label class="check"><input type="checkbox" id="tile"> Repeat the pattern (tile) to cover big areas</label>
+        <button class="next big" data-goto="place">Next: Place →</button>
+      </div>
+
+      <!-- STEP 4 PLACE -->
+      <div class="step" data-step="place">
+        <h3>Step 4 · Place the design</h3>
+        <p class="help"><b>Drag on the photo</b> to move the design. Use two fingers or the mouse wheel to zoom the view.</p>
+        <div class="row">
+          <span class="lbl">Size</span>
+          <input type="range" id="scl" min="0" max="1000" value="500">
+        </div>
+        <div class="row">
+          <span class="lbl">Pattern width</span>
+          <input type="number" id="patW" step="any" inputmode="decimal">
+          <span class="val" id="patWUnit">mm</span>
+        </div>
+        <div class="row">
+          <span class="lbl">Rotate</span>
+          <input type="range" id="rot" min="-180" max="180" step="0.5" value="0">
+          <input type="number" id="rotN" step="any" class="short" inputmode="decimal">°
+        </div>
+        <div class="row">
+          <button id="rotM90">⟲ 90°</button><button id="rot0">0°</button><button id="rotP90">⟳ 90°</button>
+        </div>
+        <div class="row">
+          <button id="btnCenter">Center</button>
+          <button id="btnFitDesign">Fit to area</button>
+          <label class="check inline"><input type="checkbox" id="tile2"> Repeat</label>
+        </div>
+        <div class="row">
+          <span class="lbl">Mockup color</span>
+          <input type="color" id="mockColor" value="#ebebeb">
+          <button class="swatch" data-c="#ebebeb" style="background:#ebebeb" title="White / silver"></button>
+          <button class="swatch" data-c="#b8b8b8" style="background:#b8b8b8" title="Grey"></button>
+          <button class="swatch" data-c="#2a2a2a" style="background:#2a2a2a" title="Dark"></button>
+          <button class="swatch" data-c="#c9a227" style="background:#c9a227" title="Gold"></button>
+        </div>
+        <button class="next big" data-goto="export">Next: Export →</button>
+      </div>
+
+      <!-- STEP 5 EXPORT -->
+      <div class="step" data-step="export">
+        <h3>Step 5 · Export for LightBurn</h3>
+        <div id="sizePreview" class="info"></div>
+        <div class="row">
+          <span class="lbl">PNG DPI</span>
+          <input type="number" id="dpi" value="300" min="50" max="1500" step="1" inputmode="numeric">
+          <span class="muted small">300 is a good default</span>
+        </div>
+        <button id="btnExport" class="primary wide big">⚙ Create the files</button>
+        <div id="exportResult"></div>
+        <p class="help">Tip: also tap <b>💾 Save project file</b> (top right) to keep a copy of this project.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<script src="vendor/ort/ort.wasm.min.js"></script>
+<script src="vendor/potrace/potrace.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
