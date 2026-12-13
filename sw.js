@@ -1,6 +1,6 @@
 // Service worker: keeps the app on the device so it opens fast and works offline.
 // Bump VERSION whenever the app is updated so devices pick up the new files.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = "les-shell-" + VERSION;
 const RUNTIME = "les-runtime-v1";
 const SHELL_FILES = [
@@ -12,7 +12,7 @@ const SHELL_FILES = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -39,7 +39,10 @@ self.addEventListener("fetch", (e) => {
   // app pages/scripts: try the network first (to get updates), fall back to the saved copy offline
   e.respondWith((async () => {
     try {
-      const resp = await fetch(req);
+      // "no-cache" = always ask GitHub if the file changed (cheap), never reuse a stale browser copy
+      const resp = req.mode === "navigate"
+        ? await fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+        : await fetch(req, { cache: "no-cache" });
       if (resp.ok) (await caches.open(SHELL)).put(req.mode === "navigate" ? "index.html" : req, resp.clone());
       return resp;
     } catch {
